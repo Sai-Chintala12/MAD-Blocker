@@ -7,7 +7,8 @@
 //   data-mad-ph="..."    ad-space style: black, white or collapse
 //   data-mad-host="..."  the site's name and its parent domains, so per-site
 //                        rules in the stylesheet can match (e.g. "www.a.com a.com")
-//   data-mad-yt="on"     only on YouTube: in-player ad skipping may run (see youtube.js)
+//   data-mad-yt="on"     only on YouTube: in-player ad skipping may run (see youtube.js); "gentle" = mute and Skip only
+//   data-mad-ck="on"     cookie banners are hidden on this page (the "Cookie banners" protection is on)
 //
 // It also applies the custom "hide this element" rules the user added for the
 // current site, as one small stylesheet (still CSS, still no scanning).
@@ -159,25 +160,28 @@
       root.setAttribute('data-mad-ph', placeholder);
       const tokens = hostTokens(host);
       root.setAttribute('data-mad-host', tokens.join(' '));
+      const gentle = !!s.features && s.features.youtubeGentle === true;
       const skipAllowed = !(s.features && s.features.youtubeSkip === false);
-      if (tokens.includes('youtube.com') && skipAllowed) root.setAttribute('data-mad-yt', 'on');
+      if (tokens.includes('youtube.com') && gentle) root.setAttribute('data-mad-yt', 'gentle');
+      else if (tokens.includes('youtube.com') && skipAllowed) root.setAttribute('data-mad-yt', 'on');
       else root.removeAttribute('data-mad-yt');
+      if (s.features && s.features.cookieBanners === false) root.removeAttribute('data-mad-ck');
+      else root.setAttribute('data-mad-ck', 'on');
       applyCustomRules(s.custom, host, placeholder);
     } else {
       root.removeAttribute('data-mad');
       root.removeAttribute('data-mad-ph');
       root.removeAttribute('data-mad-host');
       root.removeAttribute('data-mad-yt');
+      root.removeAttribute('data-mad-ck');
       removeCustomRules();
     }
+    // Player-data pruning (youtube-main.js) stops when skipping is off, or in gentle mode (which changes nothing in the player data).
     const onYouTube = hostTokens(host).includes('youtube.com');
-    const pruneAllowed = 
-      active && !(s.features && s.features.youtubeSkip === false);
-    if (onYouTube && !pruneAllowed)
-      root.setAttribute('data-mad-yt-off', '');
-    else {
-      root.removeAttribute('data-mad-yt-off');
-    }
+    const gentleOn = !!s.features && s.features.youtubeGentle === true;
+    const pruneAllowed = active && !gentleOn && !(s.features && s.features.youtubeSkip === false);
+    if (onYouTube && !pruneAllowed) root.setAttribute('data-mad-yt-off', '');
+    else root.removeAttribute('data-mad-yt-off');
   }
 
   chrome.storage.local.get('settings').then((r) => apply(r.settings)).catch(() => {});

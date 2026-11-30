@@ -5,17 +5,18 @@
 A lightweight, privacy-first ad and tracker blocker for Google Chrome (Manifest V3).
 
 - **Private:** settings stay on your device. No analytics, no history collection, no network requests of its own.
-- **Minimal permissions:** `storage`, `declarativeNetRequest`, `activeTab`, plus one optional permission (`contentSettings`) that is asked for only if you use the pop-up controls. Chrome will still show "Read and change all your data on all websites" at install, because hiding ads has to run on every page. The page script only reads MAD Blocker's own settings and sets a few attributes; it never reads page content, forms or cookies (details in [docs/SECURITY.md](docs/SECURITY.md)).
+- **Minimal permissions:** `storage`, `declarativeNetRequest`, `activeTab`, plus optional permissions that are asked for only when you use a feature that needs them: `contentSettings` (pop-up controls), `privacy` (cross-site cookie and WebRTC switches) and website access (the off-by-default "Clean tracking links" setting). Chrome will still show "Read and change all your data on all websites" at install, because hiding ads has to run on every page. The page script only reads MAD Blocker's own settings and sets a few attributes; it never reads page content, forms or cookies (details in [docs/SECURITY.md](docs/SECURITY.md)).
 - **Fast:** Chrome's native engine does the blocking. Page cleanup is pure CSS, with no page scanning.
 - **YouTube and streaming sites:** hides YouTube ad slots, skips or fast-forwards ads inside the player (with safety limits and your own volume and speed restored), blocks known YouTube ad requests, and blocks click-under tabs to well-known ad networks. Each part has its own off switch. YouTube changes often, so expect upkeep.
-- **In your control:** per-site pause, pop-up settings per site, your own hide rules for ads that slip through, ad-space style (black, white or collapse), and a site manager with export and import.
+- **Cookie banners:** hides the consent pop-ups of the common consent tools (hiding only, it never clicks for you). Its own off switch.
+- **In your control:** per-site pause, pop-up settings per site, your own hide rules for ads that slip through (type a rule, or click the ad with the built-in element picker), ad-space style (black, white or collapse), and a site manager with export and import.
 - **Secure by design:** no remote code, strict CSP, validated inputs, zero dependencies. See [docs/SECURITY.md](docs/SECURITY.md).
 
 > MAD Blocker reduces ads and trackers. It is not antivirus software, and it does not guarantee that every ad is blocked.
 
 ## Status
 
-Phases 1 to 4 are built, and most of Phase 5 (security and performance tooling). Everything is tested in a real Chromium browser, YouTube on a simulated page. Still needed from you: checks on the live YouTube site and on your own PC ([docs/TESTING.md](docs/TESTING.md), [docs/PERFORMANCE.md](docs/PERFORMANCE.md)). Plan: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md). Phones: [docs/MOBILE.md](docs/MOBILE.md).
+Phases 1 to 4 are built, with protection levels, filter lists, the element picker and tracking-link cleaning, cookie-banner hiding, and most of Phase 5 (security and performance tooling). Everything is tested in a real Chromium browser, YouTube on a simulated page. Still needed from you: checks on the live YouTube site and on your own PC ([docs/TESTING.md](docs/TESTING.md), [docs/PERFORMANCE.md](docs/PERFORMANCE.md)). Plan: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md). Phones: [docs/MOBILE.md](docs/MOBILE.md).
 
 ## Quick start
 
@@ -47,7 +48,7 @@ docs/                    Setup, security, privacy, testing, publishing
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+GPL-3.0-only, see [LICENSE](LICENSE). Third-party filter lists are credited in [NOTICE](NOTICE).
 
 ## Make it yours
 
@@ -70,4 +71,5 @@ Edit `rules/cosmetic.json`, then run `npm run build` (it regenerates `src/conten
 | `npm run build` | Regenerates the hide stylesheet from `rules/cosmetic.json` (`-- --check` only verifies it) |
 | `npm run check:privacy` | Looks for emails, personal folder paths, image metadata and Git history that would identify you. Run it before you push |
 | `npm run package` | Builds `dist/MAD-Blocker-v<version>.zip` for the Chrome Web Store or for friends |
-| `npm run e2e`, `e2e:popups`, `e2e:streaming`, `perf` | Real-browser tests and the performance check. They need Playwright installed outside the project ([docs/TESTING.md](docs/TESTING.md)) |
+| `npm run tracking` | Rebuilds `rules/tracking-rules.json` from `src/shared/tracking.js` |
+| `npm run e2e`, `e2e:popups`, `e2e:streaming`, `e2e:tracking`, `perf` | Real-browser tests and the performance check. They need Playwright installed outside the project ([docs/TESTING.md](docs/TESTING.md)) |

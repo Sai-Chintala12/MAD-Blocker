@@ -35,10 +35,12 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 export function validateRuleList(rules, options = {}) {
   const errors = [];
   if (!Array.isArray(rules)) return ['Rules must be an array'];
-  if (rules.length > MAX_RULES) errors.push(`Too many rules (max ${MAX_RULES})`);
+  // Default limit is small. Only the build script for the bundled filter lists asks for more.
+  const limit = Number.isInteger(options.maxRules) && options.maxRules > 0 ? Math.min(options.maxRules, 330000) : MAX_RULES;
+  if (rules.length > limit) errors.push(`Too many rules (max ${limit})`);
 
   const ids = new Set();
-  rules.slice(0, MAX_RULES).forEach((rule, i) => {
+  rules.slice(0, limit).forEach((rule, i) => {
     const at = `rule[${i}]`;
     if (!isObj(rule)) return errors.push(`${at}: not an object`);
 

@@ -39,6 +39,7 @@ export function validateCosmeticConfig(config) {
 
   checkList('generic', config.generic, MAX_GENERIC);
   checkList('overlays', config.overlays ?? [], MAX_GENERIC);
+  checkList('cookieBanners', config.cookieBanners ?? [], MAX_GENERIC);
 
   const sites = config.sites ?? {};
   if (sites === null || typeof sites !== 'object' || Array.isArray(sites)) {
@@ -84,10 +85,31 @@ export function customRuleCss(selector, mode) {
 // tests/cosmetic.test.js and the real-browser test check that Chrome accepts every generated rule.
 const group = (prefix, selectors) => selectors.map((s) => `${prefix} ${s}`).join(',\n');
 
+// Cookie banners are hidden only while the "cookie banners" protection is on (data-mad-ck="on"), and they
+// always collapse (a black or white box would still cover the page). ":not(body):not(html)" is added to
+// every selector, as for custom rules, so a generic class name such as .cookie-banner can never hide the
+// whole page if a site puts it on <body>.
+export const COOKIE_BASE = 'html[data-mad="on"][data-mad-ck="on"]';
+export const COOKIE_SUFFIX = ':not(body):not(html)';
+
+// Some consent tools lock scrolling while their banner is open. Hiding the banner would leave the page
+// stuck, so these two known "banner is open" classes get their scroll lock lifted, but only while the
+// protection is on. This is FIXED text, not read from the list: the strict selector check refuses
+// anything that names <html> or <body>, and it should.
+export const COOKIE_UNLOCK_CSS = [
+  `${COOKIE_BASE}.sp-message-open,`,
+  `${COOKIE_BASE} body.sp-message-open,`,
+  `${COOKIE_BASE} body.didomi-popup-open {`,
+  '  overflow: auto !important;',
+  '}',
+  ''
+].join('\n');
+
 /** Builds the stylesheet. Deterministic, so the committed file can be checked against it. */
 export function buildCss(config, adDomains = []) {
   const generic = [...config.generic, ...iframeSelectorsForDomains(adDomains)];
   const overlays = config.overlays ?? [];
+  const cookieBanners = config.cookieBanners ?? [];
   const sites = config.sites ?? {};
   const base = 'html[data-mad="on"]';
   const out = [
@@ -101,6 +123,13 @@ export function buildCss(config, adDomains = []) {
   if (overlays.length > 0) {
     out.push('/* Overlays always collapse, because a black or white overlay would cover the page. */');
     out.push(`${group(base, overlays)} {\n  ${RENDER.collapse}\n}\n`);
+  }
+
+  if (cookieBanners.length > 0) {
+    out.push('/* Cookie banners: hidden (never painted), and only while the "cookie banners" switch is on. */');
+    out.push(`${cookieBanners.map((s) => `${COOKIE_BASE} ${s}${COOKIE_SUFFIX}`).join(',\n')} {\n  ${RENDER.collapse}\n}\n`);
+    out.push('/* Scroll lock left behind by two consent tools. */');
+    out.push(COOKIE_UNLOCK_CSS);
   }
 
   for (const mode of MODES) {

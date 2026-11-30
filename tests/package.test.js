@@ -81,12 +81,12 @@ test('the real package has the manifest at the top and only extension files, wit
   assert.ok(names.includes('rules/default-rules.json'));
   assert.ok(names.includes('icons/icon128.png'));
   for (const name of names) {
-    assert.match(name, /^(manifest\.json|(rules|src|icons)\/.+)$/, `unexpected file in the package: ${name}`);
+    assert.match(name, /^(manifest\.json|LICENSE|NOTICE|(rules|src|icons)\/.+)$/, `unexpected file in the package: ${name}`);
     assert.ok(!name.includes('\\') && !name.startsWith('/') && !name.includes('..'), name);
     assert.ok(!name.split('/').some((part) => part.startsWith('.')), `hidden file: ${name}`);
   }
   assert.deepEqual(names, [...names].sort(), 'sorted, so the zip is reproducible');
-  assert.ok(buildZip(files).length < 1024 * 1024, 'package stays well under 1 MB');
+  assert.ok(buildZip(files).length < 8 * 1024 * 1024, 'package stays well under 8 MB');
 });
 
 test('the real package contains every file the manifest points to', () => {

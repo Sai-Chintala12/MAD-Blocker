@@ -1,7 +1,11 @@
 // Options page: manage per-site settings, export / import. textContent only.
 import { MODES, MAX_IMPORT_BYTES, parseImport, summarizeSettings } from '../shared/settings.js';
 import { needsPopupPermission } from '../shared/popups.js';
-import { requestPopupPermission } from '../shared/permissions.js';
+import {
+  requestPopupPermission, requestTrackingPermission, removeTrackingPermission,
+  requestPrivacyPermission, removePrivacyPermission
+} from '../shared/permissions.js';
+import { privacyProblem, PRIVACY_FEATURES } from '../shared/privacy.js';
 
 const $ = (id) => document.getElementById(id);
 const LABELS = {
@@ -12,12 +16,18 @@ const LABELS = {
 };
 let settings = null;
 let popupControl = 'needs-permission';
+let trackingControl = 'needs-permission';
+let privacyControl = { permission: false, cookies: null, webrtc: null };
+let lists = { state: 'none', message: '' };
 
 async function send(message) {
   const response = await chrome.runtime.sendMessage(message);
   if (!response || !response.ok) throw new Error((response && response.error) || 'Request failed');
   settings = response.settings;
   popupControl = response.popupControl;
+  trackingControl = response.trackingControl;
+  if (response.privacyControl) privacyControl = response.privacyControl;
+  if (response.lists && typeof response.lists.message === 'string') lists = response.lists;
 }
 
 // Asks for the optional pop-up permission when a pop-up mode is chosen.
@@ -89,10 +99,28 @@ function render() {
   renderCustom();
 }
 
+function renderLevel() {
+  $('level').value = settings.level;
+  const note = $('listNotice');
+  note.textContent = lists.message;
+  note.hidden = lists.message === '';
+}
+
 function renderProtections() {
+  renderLevel();
   for (const box of document.querySelectorAll('input[data-feature]')) {
-    box.checked = settings.features[box.dataset.feature] !== false;
+    box.checked = settings.features[box.dataset.feature] === true; // the worker always sends every feature
   }
+  const notice = $('trackingNotice');
+  const waiting = settings.features.trackingParams === true && trackingControl !== 'ready';
+  notice.hidden = !waiting;
+  notice.textContent = waiting
+    ? 'Clean tracking links is on, but Chrome has not been given website access, so it is not working yet. Switch it off and on again and allow the request.'
+    : '';
+  const problems = PRIVACY_FEATURES.map((f) => privacyProblem(f, settings, privacyControl)).filter(Boolean);
+  const privacyNotice = $('privacyNotice');
+  privacyNotice.hidden = problems.length === 0;
+  privacyNotice.textContent = problems.join(' ');
 }
 
 function renderCustom() {
@@ -173,11 +201,31 @@ async function init() {
     }, 'Saved. Reload open tabs of that site for the change to apply.');
   });
 
+  $('level').addEventListener('change', (e) => {
+    const value = e.target.value; // read before awaiting
+    run(() => send({ type: 'setLevel', value }), 'Saved. Reload open pages for it to apply.');
+  });
+
   for (const box of document.querySelectorAll('input[data-feature]')) {
     box.addEventListener('change', () => {
       const name = box.dataset.feature;
-      const value = box.checked; // read before awaiting
-      run(() => send({ type: 'setFeature', name, value }), 'Saved. Reload open pages for it to apply.');
+      const value = box.checked; // read before awaiting, keep the click gesture
+      run(async () => {
+        // Cleaning links needs Chrome's optional website access. Ask first; if it is refused, change nothing.
+        if (name === 'trackingParams' && value && !(await requestTrackingPermission())) {
+          throw new Error('Clean tracking links needs website access, so nothing was changed.');
+        }
+        // The two privacy switches need Chrome's optional 'privacy' permission, asked for first, in the click.
+        if (PRIVACY_FEATURES.includes(name) && value && !(await requestPrivacyPermission())) {
+          throw new Error("This needs the 'privacy' permission, so nothing was changed.");
+        }
+        await send({ type: 'setFeature', name, value });
+        if (name === 'trackingParams' && !value) await removeTrackingPermission();
+        // Give the permission back only when BOTH privacy switches are off (the setting was handed back first).
+        if (PRIVACY_FEATURES.includes(name) && !value && PRIVACY_FEATURES.every((f) => settings.features[f] !== true)) {
+          await removePrivacyPermission();
+        }
+      }, 'Saved. Reload open pages for it to apply.');
     });
   }
 

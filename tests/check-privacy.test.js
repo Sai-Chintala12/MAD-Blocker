@@ -70,8 +70,10 @@ test('scanProject walks folders, skips node_modules, and reports the file and li
   try {
     mkdirSync(path.join(dir, 'docs'));
     mkdirSync(path.join(dir, 'node_modules'));
+    mkdirSync(path.join(dir, 'build-cache')); // downloaded filter lists carry their authors' contact address
     writeFileSync(path.join(dir, 'docs', 'a.md'), `fine\n${email('x', 'gmail.com')}\n`);
     writeFileSync(path.join(dir, 'node_modules', 'b.js'), `${email('y', 'gmail.com')}\n`);
+    writeFileSync(path.join(dir, 'build-cache', 'list.txt'), `${email('w', 'protonmail.com')}\n`);
     writeFileSync(path.join(dir, 'c.bin'), `${email('z', 'gmail.com')}\n`);
     const result = scanProject(dir, { git: false });
     assert.equal(result.found.length, 1);

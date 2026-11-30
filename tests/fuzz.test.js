@@ -122,7 +122,7 @@ function randomValue(r, depth = 0) {
     default: {
       const o = {};
       const keys = ['enabled', 'placeholder', 'sites', 'custom', 'features', 'host', 'mode', 'selector', 'version',
-        'youtubeNetwork', 'youtubeSkip', 'streaming', '__proto__', 'constructor', 'prototype', 'polluted', 'id', 'priority', 'action', 'condition', 'type'];
+        'youtubeNetwork', 'youtubeSkip', 'streaming', 'cookieBanners', 'trackingParams', 'youtubeGentle', 'cookieReject', 'blockThirdPartyCookies', 'webrtcProtect', '__proto__', 'constructor', 'prototype', 'polluted', 'id', 'priority', 'action', 'condition', 'type'];
       for (let i = 0; i < Math.floor(r() * 6); i++) o[pick(r, keys)] = randomValue(r, depth + 1);
       return o;
     }
@@ -130,10 +130,10 @@ function randomValue(r, depth = 0) {
 }
 
 function plainShape(settings) {
-  assert.deepEqual(Object.keys(settings).sort(), ['custom', 'enabled', 'features', 'placeholder', 'sites', 'version']);
+  assert.deepEqual(Object.keys(settings).sort(), ['custom', 'enabled', 'features', 'level', 'placeholder', 'sites', 'version']);
   assert.equal(typeof settings.enabled, 'boolean');
   assert.ok(['black', 'white', 'collapse'].includes(settings.placeholder));
-  assert.deepEqual(Object.keys(settings.features).sort(), ['streaming', 'youtubeNetwork', 'youtubeSkip']);
+  assert.deepEqual(Object.keys(settings.features).sort(), ['blockThirdPartyCookies', 'cookieBanners', 'cookieReject', 'streaming', 'trackingParams', 'webrtcProtect', 'youtubeGentle', 'youtubeNetwork', 'youtubeSkip']);
   for (const v of Object.values(settings.features)) assert.equal(typeof v, 'boolean');
   for (const s of settings.sites) assert.ok(['allow-popups', 'aggressive', 'paused'].includes(s.mode) && /^[a-z0-9.-]+$/.test(s.host), JSON.stringify(s));
   for (const c of settings.custom) assert.equal(selectorProblem(c.selector), null, c.selector);

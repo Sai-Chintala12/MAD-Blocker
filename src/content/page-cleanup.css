@@ -12,6 +12,63 @@ html[data-mad="on"] ins.adsbygoogle[data-vignette-loaded] {
   display: none !important;
 }
 
+/* Cookie banners: hidden (never painted), and only while the "cookie banners" switch is on. */
+html[data-mad="on"][data-mad-ck="on"] #onetrust-consent-sdk:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #onetrust-banner-sdk:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .onetrust-pc-dark-filter:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #CybotCookiebotDialog:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #CybotCookiebotDialogBodyUnderlay:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .qc-cmp2-container:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #qc-cmp2-container:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .qc-cmp-ui-container:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #truste-consent-track:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #consent_blackbar:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .truste_overlay:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .truste_box_overlay:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #didomi-host:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .didomi-popup-backdrop:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #usercentrics-root:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .cky-consent-container:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .cky-overlay:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #cookie-law-info-bar:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .osano-cm-window:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .osano-cm-dialog:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #cmplz-cookiebanner-container:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .cmplz-cookiebanner:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #iubenda-cs-banner:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .klaro .cookie-modal:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .klaro .cookie-notice:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #BorlabsCookieBox:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] [id^="sp_message_container_"]:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] iframe[id^="sp_message_iframe_"]:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .fc-consent-root:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #_evidon_banner:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #_evidon-barrier-wrapper:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #axeptio_overlay:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #cookiescript_injected:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #cookiescript_injected_wrapper:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #cmpbox:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #cmpbox2:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #shopify-pc__banner:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .cc-window.cc-banner:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .cc-window.cc-floating:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #cookie-notice:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #cookie-banner:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #cookie-consent:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #cookieConsent:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] #cookiebanner:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .cookie-banner:not(body):not(html),
+html[data-mad="on"][data-mad-ck="on"] .cookiebanner:not(body):not(html) {
+  display: none !important;
+}
+
+/* Scroll lock left behind by two consent tools. */
+html[data-mad="on"][data-mad-ck="on"].sp-message-open,
+html[data-mad="on"][data-mad-ck="on"] body.sp-message-open,
+html[data-mad="on"][data-mad-ck="on"] body.didomi-popup-open {
+  overflow: auto !important;
+}
+
 /* Ad containers, style: collapse */
 html[data-mad="on"][data-mad-ph="collapse"] ins.adsbygoogle,
 html[data-mad="on"][data-mad-ph="collapse"] .adsbygoogle,

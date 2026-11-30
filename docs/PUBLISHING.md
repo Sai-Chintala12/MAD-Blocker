@@ -28,7 +28,7 @@ The store needs a public URL. Easiest: make the repo public (or use GitHub Pages
 2. **Store listing:** short description, detailed description, category (Productivity), screenshots (1280x800 recommended), and a small icon. Describe only what it really does.
 3. **Privacy tab:**
    - Single purpose: "Block advertisements and trackers while browsing."
-   - Permission reasons: copy the table at the end of `docs/SECURITY.md`. It includes the optional pop-up permission.
+   - Permission reasons: copy the table at the end of `docs/SECURITY.md`. It includes the optional pop-up permission and the optional website access (not granted at install).
    - Data usage: declare that no user data is collected.
    - Privacy policy URL: your hosted `PRIVACY.md`.
 4. **Distribution:** choose **Unlisted** first (only people with the link can install), then switch to **Public** once you are comfortable.

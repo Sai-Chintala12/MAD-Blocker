@@ -35,6 +35,29 @@
     <p id="ytNote" class="small" hidden></p>
   </section>
 
+  <section id="counts" hidden>
+    <h2>On this page</h2>
+    <p id="countLine" class="count"><span id="countTotal">0</span> <span class="muted">requests blocked</span></p>
+    <ul id="countSplit" class="split" hidden>
+      <li><span id="countAds">0</span> ads</li>
+      <li><span id="countTrackers">0</span> trackers</li>
+      <li><span id="countPopups">0</span> pop-ups</li>
+    </ul>
+    <p id="countNote" class="muted small"></p>
+  </section>
+
+  <section>
+    <h2>Protection level</h2>
+    <label for="level" class="visually-hidden">Protection level</label>
+    <select id="level">
+      <option value="light">Light: core ad rules only</option>
+      <option value="balanced">Balanced (recommended)</option>
+      <option value="strict">Strict: adds trackers and pop-unders</option>
+    </select>
+    <p id="levelNote" class="muted small"></p>
+    <p id="listNote" class="small" hidden></p>
+  </section>
+
   <section>
     <h2>Ad space</h2>
     <div class="segmented" role="radiogroup" aria-label="Ad space style">
@@ -44,9 +67,14 @@
     </div>
   </section>
 
+  <section>
+    <h2>Hide an element</h2>
+    <button type="button" id="pick">Pick an element to hide</button>
+    <p id="pickNote" class="muted small"></p>
+  </section>
+
   <footer>
     <button type="button" id="openOptions">Website settings</button>
-    <p class="muted small">Blocked-request counts are not shown yet. We only show real numbers.</p>
     <p id="status" class="small" role="status"></p>
   </footer>
 

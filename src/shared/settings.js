@@ -7,9 +7,17 @@ import { selectorProblem } from './selector.js';
 export const SETTINGS_VERSION = 1;
 export const MODES = Object.freeze(['default', 'allow-popups', 'aggressive', 'paused']);
 export const PLACEHOLDERS = Object.freeze(['black', 'white', 'collapse']);
+// Protection levels: which bundled filter lists are on (see list-tiers.js) and whether the
+// pop-under rules apply to every site. Balanced is the default.
+export const LEVELS = Object.freeze(['light', 'balanced', 'strict']);
 export const MAX_SITES = 500;
 // Separately switchable protections, so a rule that breaks a site can be turned off on its own.
-export const FEATURES = Object.freeze(['youtubeNetwork', 'youtubeSkip', 'streaming']);
+export const FEATURES = Object.freeze([
+  'youtubeNetwork', 'youtubeSkip', 'streaming', 'cookieBanners', 'trackingParams',
+  'youtubeGentle', 'cookieReject', 'blockThirdPartyCookies', 'webrtcProtect'
+]);
+// Protections that start OFF and need the user to switch them on (some also need a permission).
+export const OPT_IN_FEATURES = Object.freeze(['trackingParams', 'youtubeGentle', 'cookieReject', 'blockThirdPartyCookies', 'webrtcProtect']);
 export const MAX_CUSTOM = 200; // custom hide-this-element rules in total
 export const MAX_CUSTOM_PER_SITE = 50;
 export const MAX_IMPORT_BYTES = 100_000;
@@ -21,8 +29,9 @@ const HOST_RE = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][
 
 export function createDefaultSettings() {
   return {
-    version: SETTINGS_VERSION, enabled: true, placeholder: 'collapse', sites: [], custom: [],
-    features: { youtubeNetwork: true, youtubeSkip: true, streaming: true }
+    version: SETTINGS_VERSION, enabled: true, level: 'balanced', placeholder: 'collapse', sites: [], custom: [],
+    features: { youtubeNetwork: true, youtubeSkip: true, streaming: true, cookieBanners: true, trackingParams: false,
+      youtubeGentle: false, cookieReject: false, blockThirdPartyCookies: false, webrtcProtect: false }
   };
 }
 
@@ -55,6 +64,7 @@ export function validateSettings(raw) {
 
   if (typeof raw.enabled === 'boolean') out.enabled = raw.enabled;
   if (PLACEHOLDERS.includes(raw.placeholder)) out.placeholder = raw.placeholder;
+  if (LEVELS.includes(raw.level)) out.level = raw.level;
   if (isPlainObject(raw.features)) {
     for (const name of FEATURES) {
       if (typeof raw.features[name] === 'boolean') out.features[name] = raw.features[name];
@@ -160,6 +170,12 @@ export function setFeature(settings, name, value) {
   return validateSettings({ ...settings, features: { ...settings.features, [name]: value } });
 }
 
+/** Returns new settings with the protection level changed. */
+export function setLevel(settings, level) {
+  if (!LEVELS.includes(level)) throw new Error('Unknown protection level');
+  return validateSettings({ ...settings, level });
+}
+
 const MODE_LABELS = { paused: 'Paused (MAD Blocker does nothing there)', 'allow-popups': 'Pop-ups allowed', aggressive: 'Blocked more aggressively' };
 const listCapped = (items, max) => (items.length <= max ? items.join(', ') : `${items.slice(0, max).join(', ')} and ${items.length - max} more`);
 
@@ -170,9 +186,14 @@ const listCapped = (items, max) => (items.length <= max ? items.join(', ') : `${
  */
 export function summarizeSettings(settings, maxRules = 8) {
   const s = validateSettings(settings);
-  const lines = [`MAD Blocker: ${s.enabled ? 'on' : 'OFF'}. Ad space style: ${s.placeholder}.`];
-  const off = FEATURES.filter((name) => s.features[name] === false);
+  const lines = [`MAD Blocker: ${s.enabled ? 'on' : 'OFF'}. Protection level: ${s.level}. Ad space style: ${s.placeholder}.`];
+  const off = FEATURES.filter((name) => !OPT_IN_FEATURES.includes(name) && s.features[name] === false);
   if (off.length > 0) lines.push(`Protections switched off: ${off.join(', ')}.`);
+  if (s.features.trackingParams) lines.push('Clean tracking links: ON (Chrome will ask for website access before it works).');
+  if (s.features.youtubeGentle) lines.push('Gentle YouTube mode: ON (YouTube ads are muted, not blocked).');
+  if (s.features.cookieReject) lines.push('Auto-reject cookie banners: ON (clicks "reject" on common banners).');
+  if (s.features.blockThirdPartyCookies) lines.push('Block cross-site cookies: ON (Chrome will ask for the privacy permission; this is a browser-wide setting).');
+  if (s.features.webrtcProtect) lines.push('WebRTC leak protection: ON (Chrome will ask for the privacy permission; this is a browser-wide setting).');
   if (s.sites.length === 0) lines.push('Websites with special settings: none.');
   for (const mode of ['paused', 'allow-popups', 'aggressive']) {
     const hosts = s.sites.filter((site) => site.mode === mode).map((site) => site.host);

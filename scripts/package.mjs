@@ -7,7 +7,7 @@
 // out the way the Web Store expects: manifest.json at the TOP of the zip, forward slashes in every
 // name, and nothing else inside.
 //
-// What goes in:   manifest.json, rules/, src/, icons/
+// What goes in:   manifest.json, LICENSE, NOTICE, rules/, src/, icons/
 // What stays out: tests, docs, scripts, .git, .github, node_modules, package.json and _metadata
 //                 (Chrome creates _metadata inside any folder you load as an unpacked extension).
 //
@@ -25,7 +25,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { scanProject } from './check-privacy.mjs';
 
-export const INCLUDE = Object.freeze(['manifest.json', 'rules', 'src', 'icons']);
+export const INCLUDE = Object.freeze(['manifest.json', 'LICENSE', 'NOTICE', 'rules', 'src', 'icons']);
 const SKIP_NAMES = new Set(['Thumbs.db', 'desktop.ini']);
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const DOS_TIME = 0; //                        00:00:00

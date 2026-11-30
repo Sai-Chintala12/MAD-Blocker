@@ -21,7 +21,7 @@ test('wrong types for known fields are replaced by defaults', () => {
 
 test('unknown keys are dropped', () => {
   const s = validateSettings({ enabled: false, evil: 'x', extra: { a: 1 } });
-  assert.deepEqual(Object.keys(s).sort(), ['custom', 'enabled', 'features', 'placeholder', 'sites', 'version']);
+  assert.deepEqual(Object.keys(s).sort(), ['custom', 'enabled', 'features', 'level', 'placeholder', 'sites', 'version']);
   assert.equal(s.enabled, false);
 });
 
@@ -107,8 +107,8 @@ test('import: valid files are sanitized', () => {
   }));
   assert.equal(result.ok, true);
   assert.deepEqual(result.settings, {
-    version: 1, enabled: false, placeholder: 'black', sites: [{ host: 'example.com', mode: 'paused' }], custom: [],
-    features: { youtubeNetwork: true, youtubeSkip: true, streaming: true }
+    version: 1, enabled: false, level: 'balanced', placeholder: 'black', sites: [{ host: 'example.com', mode: 'paused' }], custom: [],
+    features: { youtubeNetwork: true, youtubeSkip: true, streaming: true, cookieBanners: true, trackingParams: false, youtubeGentle: false, cookieReject: false, blockThirdPartyCookies: false, webrtcProtect: false }
   });
 });
 
@@ -191,10 +191,12 @@ test('site mode changes keep custom rules', () => {
 
 // --- protections (feature toggles) ---------------------------------------------
 
-test('protections default to on and only accept booleans for known names', () => {
-  assert.deepEqual(createDefaultSettings().features, { youtubeNetwork: true, youtubeSkip: true, streaming: true });
+test('protections default to on (tracking-link cleaning is opt-in, off) and only accept booleans for known names', () => {
+  assert.deepEqual(createDefaultSettings().features, { youtubeNetwork: true, youtubeSkip: true, streaming: true, cookieBanners: true, trackingParams: false, youtubeGentle: false, cookieReject: false, blockThirdPartyCookies: false, webrtcProtect: false });
   const s = validateSettings({ features: { youtubeNetwork: false, youtubeSkip: 'no', streaming: 0, evil: true, __proto__: { x: 1 } } });
-  assert.deepEqual(s.features, { youtubeNetwork: false, youtubeSkip: true, streaming: true });
+  assert.deepEqual(s.features, { youtubeNetwork: false, youtubeSkip: true, streaming: true, cookieBanners: true, trackingParams: false, youtubeGentle: false, cookieReject: false, blockThirdPartyCookies: false, webrtcProtect: false });
+  assert.equal(validateSettings({ features: { trackingParams: true } }).features.trackingParams, true);
+  assert.equal(validateSettings({ features: { trackingParams: 'yes' } }).features.trackingParams, false, 'a non-boolean never switches it on');
   assert.deepEqual(validateSettings({ features: 'x' }).features, createDefaultSettings().features);
   assert.deepEqual(validateSettings({ features: [false, false] }).features, createDefaultSettings().features);
 });
@@ -203,16 +205,16 @@ test('setFeature switches one protection immutably and refuses bad input', () =>
   const base = createDefaultSettings();
   const off = setFeature(base, 'youtubeSkip', false);
   assert.equal(base.features.youtubeSkip, true);
-  assert.deepEqual(off.features, { youtubeNetwork: true, youtubeSkip: false, streaming: true });
+  assert.deepEqual(off.features, { youtubeNetwork: true, youtubeSkip: false, streaming: true, cookieBanners: true, trackingParams: false, youtubeGentle: false, cookieReject: false, blockThirdPartyCookies: false, webrtcProtect: false });
   assert.throws(() => setFeature(base, 'nope', true), /Unknown/);
   assert.throws(() => setFeature(base, 'streaming', 'yes'), /Bad value/);
-  assert.deepEqual(FEATURES, ['youtubeNetwork', 'youtubeSkip', 'streaming']);
+  assert.deepEqual(FEATURES, ['youtubeNetwork', 'youtubeSkip', 'streaming', 'cookieBanners', 'trackingParams', 'youtubeGentle', 'cookieReject', 'blockThirdPartyCookies', 'webrtcProtect']);
 });
 
 test('import keeps valid protections and ignores the rest', () => {
   const r = parseImport(JSON.stringify({ features: { streaming: false, hacked: false } }));
   assert.equal(r.ok, true);
-  assert.deepEqual(r.settings.features, { youtubeNetwork: true, youtubeSkip: true, streaming: false });
+  assert.deepEqual(r.settings.features, { youtubeNetwork: true, youtubeSkip: true, streaming: false, cookieBanners: true, trackingParams: false, youtubeGentle: false, cookieReject: false, blockThirdPartyCookies: false, webrtcProtect: false });
 });
 
 // --- import preview -------------------------------------------------------------------------
@@ -234,7 +236,7 @@ test('summarizeSettings says what an import would do, in plain text lines', () =
 
 test('summarizeSettings shows "none" for empty settings and caps long lists', () => {
   assert.deepEqual(summarizeSettings(createDefaultSettings()), [
-    'MAD Blocker: on. Ad space style: collapse.',
+    'MAD Blocker: on. Protection level: balanced. Ad space style: collapse.',
     'Websites with special settings: none.',
     'Custom hide rules: none.'
   ]);

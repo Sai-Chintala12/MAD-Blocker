@@ -1,6 +1,6 @@
 {
   "name": "mad-blocker",
-  "version": "0.5.1",
+  "version": "0.10.0",
   "private": true,
   "description": "Lightweight, privacy-first ad blocker for Chrome (Manifest V3).",
   "type": "module",
@@ -13,10 +13,16 @@
     "e2e:streaming": "node scripts/e2e-streaming.mjs",
     "perf": "node scripts/perf.mjs",
     "check:privacy": "node scripts/check-privacy.mjs",
-    "package": "node scripts/package.mjs"
+    "package": "node scripts/package.mjs",
+    "lists:fetch": "node scripts/build-lists.mjs --fetch",
+    "lists": "node scripts/build-lists.mjs",
+    "tracking": "node scripts/build-tracking.mjs",
+    "e2e:tracking": "node scripts/e2e-tracking.mjs",
+    "e2e:features": "node scripts/e2e-features.mjs",
+    "e2e:count": "node scripts/e2e-count.mjs"
   },
   "engines": {
     "node": ">=22"
   },
-  "license": "GPL-3.0"
+  "license": "GPL-3.0-only"
 }

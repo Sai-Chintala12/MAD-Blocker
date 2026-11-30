@@ -264,3 +264,44 @@ test('the switch follows later setting changes without a reload', async () => {
   page.listeners[0]({ settings: { newValue: { enabled: true, sites: [] } } }, 'local');
   assert.equal(page.attrs.get('data-mad-yt'), 'on');
 });
+
+// --- cookie banner switch -------------------------------------------------------
+
+test('data-mad-ck follows the "cookie banners" protection, the site, and MAD Blocker itself', async () => {
+  const ck = (settings, origin) => run({ origin, settings });
+
+  const on = ck({ enabled: true, sites: [] });
+  await on.ready();
+  assert.equal(on.attrs.get('data-mad-ck'), 'on', 'on by default, on every site');
+
+  const missing = ck({ enabled: true, sites: [], features: { youtubeSkip: false } });
+  await missing.ready();
+  assert.equal(missing.attrs.get('data-mad-ck'), 'on', 'other protections do not matter');
+
+  const off = ck({ enabled: true, sites: [], features: { cookieBanners: false } });
+  await off.ready();
+  assert.equal(off.attrs.get('data-mad'), 'on', 'ad hiding carries on');
+  assert.equal(off.attrs.has('data-mad-ck'), false);
+
+  const junk = ck({ enabled: true, sites: [], features: { cookieBanners: 'no' } });
+  await junk.ready();
+  assert.equal(junk.attrs.get('data-mad-ck'), 'on', 'only the real boolean false switches it off');
+
+  const paused = ck({ enabled: true, sites: [{ host: 'example.com', mode: 'paused' }] });
+  await paused.ready();
+  assert.equal(paused.attrs.has('data-mad-ck'), false, 'a paused site keeps its banners');
+
+  const globalOff = ck({ enabled: false, sites: [] });
+  await globalOff.ready();
+  assert.equal(globalOff.attrs.has('data-mad-ck'), false);
+});
+
+test('data-mad-ck follows later setting changes without a reload', async () => {
+  const page = run({ settings: { enabled: true, sites: [] } });
+  await page.ready();
+  assert.equal(page.attrs.get('data-mad-ck'), 'on');
+  page.listeners[0]({ settings: { newValue: { enabled: true, sites: [], features: { cookieBanners: false } } } }, 'local');
+  assert.equal(page.attrs.has('data-mad-ck'), false);
+  page.listeners[0]({ settings: { newValue: { enabled: true, sites: [] } } }, 'local');
+  assert.equal(page.attrs.get('data-mad-ck'), 'on');
+});

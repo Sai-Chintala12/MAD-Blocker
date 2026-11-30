@@ -44,7 +44,10 @@ const SKIP_BUTTONS = [
   const MAX_ACTIONS = 80;
   const FIND_PLAYER_MS = 20000;
 
-  let enabled = root.getAttribute('data-mad-yt') === 'on';
+  // data-mad-yt: "on" = skip, mute, fast-forward; "gentle" = only mute and click Skip when YouTube offers it.
+  const modeOf = () => root.getAttribute('data-mad-yt');
+  let enabled = modeOf() === 'on' || modeOf() === 'gentle';
+  let gentle = modeOf() === 'gentle';
   let player = null;
   let classObserver = null;
   let ticker = null;
@@ -106,7 +109,7 @@ const hasAdParts = () =>
     try {
       if (!enabled || gaveUp !== null) return stopTicker();
       if (!adShowing()) return endAdBreak();
-      if (Date.now() - adStart > STUCK_MS) return giveUp('stuck');
+      if (!gentle && Date.now() - adStart > STUCK_MS) return giveUp('stuck'); // gentle mode only mutes, so a long ad is fine
       if (actions >= MAX_ACTIONS) return giveUp('too-many-actions');
       if (!hasAdParts()) return;
 
@@ -141,6 +144,10 @@ for (const selector of SKIP_BUTTONS) {
       if (!video) return;
       if (saved === null) saved = { muted: video.muted, rate: video.playbackRate };
       video.muted = true;
+      if (gentle) { // gentle mode: the ad plays at normal speed, muted; it ends by itself or by the Skip click above
+        acted = true;
+        return;
+      }
       video.playbackRate = 16;
 const length = video.duration;
 
@@ -220,9 +227,13 @@ acted = true;
 
   // Follow the on/off attribute set by page-cleanup.js.
   new MutationObserver(() => {
-    const now = root.getAttribute('data-mad-yt') === 'on';
-    if (now === enabled) return;
+    const now = modeOf() === 'on' || modeOf() === 'gentle';
+    const nowGentle = modeOf() === 'gentle';
+    if (now === enabled && nowGentle === gentle) return;
+    const wasEnabled = enabled;
     enabled = now;
+    gentle = nowGentle;
+    if (wasEnabled && now) { restore(); return; } // only the style changed: keep watching
     if (enabled) findPlayer();
     else detach();
   }).observe(root, { attributes: true, attributeFilter: ['data-mad-yt'] });
@@ -237,7 +248,7 @@ acted = true;
     const ownPage = sender.id === chrome.runtime.id &&
       typeof sender.url === 'string' && sender.url.startsWith(chrome.runtime.getURL(''));
     if (!ownPage || message === null || typeof message !== 'object' || message.type !== 'ytStatus') return false;
-    sendResponse({ ok: true, enabled, adBreaks, gaveUp });
+    sendResponse({ ok: true, enabled, gentle, adBreaks, gaveUp });
     return false;
   });
 })();

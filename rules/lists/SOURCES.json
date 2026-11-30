@@ -1,0 +1,64 @@
+{
+  "caps": {
+    "coreCap": 30000,
+    "extendedCap": 70000,
+    "privacyCap": 30000
+  },
+  "easylist": {
+    "url": "https://easylist.to/easylist/easylist.txt",
+    "sha256": "bacef093136f5b7a3efa876d7cd5e36e296b465cb06915d1d8468191a9f20d88",
+    "header": {
+      "title": "EasyList",
+      "version": "202611302156",
+      "license": "https://easylist.to/pages/licence.html",
+      "lastModified": "30 Nov 2026 21:56 UTC"
+    },
+    "filterLines": 79090,
+    "convertedFilters": 50684,
+    "rulesAfterMerging": 3945,
+    "skippedByReason": {
+      "cosmetic": 24879,
+      "domain-entity-or-wildcard": 2,
+      "invalid-pattern": 3,
+      "regex": 23,
+      "too-short-or-broad": 9,
+      "unsupported-option:csp": 2,
+      "unsupported-option:document": 566,
+      "unsupported-option:generichide": 166,
+      "unsupported-option:popup": 2749,
+      "unsupported-option:rewrite": 7
+    }
+  },
+  "easyprivacy": {
+    "url": "https://easylist.to/easylist/easyprivacy.txt",
+    "sha256": "2cbf0c4f5578731df288285a8a5bb5b8093be41863c06f45916e637c7bc32e3f",
+    "header": {
+      "title": "EasyPrivacy",
+      "version": "202611302207",
+      "license": "https://easylist.to/pages/licence.html",
+      "lastModified": "30 Nov 2026 22:07 UTC"
+    },
+    "filterLines": 56912,
+    "convertedFilters": 56817,
+    "rulesAfterMerging": 9404,
+    "skippedByReason": {
+      "badfilter": 1,
+      "badfilter-target": 1,
+      "cosmetic": 45,
+      "domain-entity-or-wildcard": 4,
+      "regex": 7,
+      "too-short-or-broad": 4,
+      "unsupported-option:document": 1,
+      "unsupported-option:method": 1,
+      "unsupported-option:redirect": 29,
+      "unsupported-option:redirect-rule": 1,
+      "unsupported-option:rewrite": 1
+    }
+  },
+  "tiers": {
+    "core": 2680,
+    "extended": 1265,
+    "privacy": 9404,
+    "droppedForBudget": 0
+  }
+}

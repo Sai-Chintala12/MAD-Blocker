@@ -4,10 +4,19 @@ import { findSiteEntry, getSitePolicy } from '../shared/popup-policy.js';
 import { normalizeHost } from '../shared/settings.js';
 import { needsPopupPermission } from '../shared/popups.js';
 import { requestPopupPermission } from '../shared/permissions.js';
+import { formatCount } from '../shared/blocked-count.js';
+import { readTotal, readSplit } from './counts.js';
 
 const $ = (id) => document.getElementById(id);
 let settings = null;
 let popupControl = 'needs-permission';
+let lists = { state: 'none', message: '' };
+
+const LEVEL_NOTES = {
+  light: 'Fewest rules and the least chance of breaking a site.',
+  balanced: 'Ad rules plus extra pattern rules. A good default.',
+  strict: 'Everything in Balanced, plus tracker rules and pop-under blocking on every site. May break more sites. Pause a site if one misbehaves.'
+};
 let host = null;
 let tabId = null;
 
@@ -16,6 +25,7 @@ async function send(message) {
   if (!response || !response.ok) throw new Error((response && response.error) || 'Request failed');
   settings = response.settings;
   popupControl = response.popupControl;
+  if (response.lists && typeof response.lists.message === 'string') lists = response.lists;
   return settings;
 }
 
@@ -50,6 +60,8 @@ async function showYoutubeStatus() {
     if (status.gaveUp) {
       note.textContent = 'Ad skipping paused on this page because playback looked stuck. If videos will not play, pause MAD Blocker on this site or switch off YouTube ad skipping in the settings page.';
       note.classList.add('error');
+    } else if (status.gentle === true) {
+      note.textContent = `Gentle YouTube mode: ads play muted and Skip is clicked when offered. Ad breaks handled on this page: ${Number.isInteger(status.adBreaks) ? status.adBreaks : 0}`;
     } else {
       note.textContent = `Ad breaks skipped on this page: ${Number.isInteger(status.adBreaks) ? status.adBreaks : 0}`;
     }
@@ -57,6 +69,37 @@ async function showYoutubeStatus() {
   } catch {
     // The page has no YouTube script running (not loaded yet). Show nothing.
   }
+}
+
+// Per-page count: real numbers from Chrome (see shared/blocked-count.js), or nothing.
+async function showCounts() {
+  const box = $('counts');
+  box.hidden = true;
+  const policy = host === null ? null : getSitePolicy(settings, host);
+  if (host === null || tabId === null || !settings.enabled || policy.filtering === false) return;
+  const [total, split] = await Promise.all([readTotal(tabId), readSplit(tabId)]);
+  const splitShown = split !== null;
+  const totalShown = splitShown || total !== null;
+  $('countLine').hidden = !totalShown;
+  $('countSplit').hidden = !splitShown;
+  if (!totalShown) {
+    // Chrome would not tell the popup the number (it needs the click on the toolbar icon). Say so, never guess.
+    $('countNote').textContent = 'Chrome shows the number of blocked requests on the toolbar icon. Open this popup by clicking the icon to see the details here.';
+    box.hidden = false;
+    return;
+  }
+  const number = splitShown ? split.total : total.count;
+  $('countTotal').textContent = formatCount(number) + (!splitShown && total.atLeast ? '+' : '');
+  if (splitShown) {
+    $('countAds').textContent = formatCount(split.ads);
+    $('countTrackers').textContent = formatCount(split.trackers);
+    $('countPopups').textContent = formatCount(split.popups);
+  }
+  const extra = splitShown && split.links > 0 ? ` ${formatCount(split.links)} tracking link(s) cleaned.` : '';
+  $('countNote').textContent = (splitShown
+    ? 'Web requests blocked since this page loaded, not ads you would have seen.'
+    : 'Web requests blocked since this page loaded (the split by type is not available here).') + extra;
+  box.hidden = false;
 }
 
 function showStatus(text, isError = false) {
@@ -83,14 +126,37 @@ function describe(entry) {
   return parts.join(' ');
 }
 
+function renderLevel() {
+  const select = $('level');
+  select.value = settings.level;
+  select.disabled = !settings.enabled;
+  $('levelNote').textContent = LEVEL_NOTES[settings.level] || '';
+  const note = $('listNote');
+  note.textContent = settings.enabled ? lists.message : '';
+  note.hidden = note.textContent === '';
+  note.classList.toggle('error', lists.state === 'partial' || lists.state === 'none-fit');
+}
+
+// The picker needs a normal web page where MAD Blocker is on and not paused.
+function renderPicker() {
+  const canPick = host !== null && tabId !== null && settings.enabled && getSitePolicy(settings, host).filtering !== false;
+  $('pick').disabled = !canPick;
+  $('pickNote').textContent = canPick
+    ? 'Click an ad or box on the page and MAD Blocker hides it on this site. Undo it in the website settings page.'
+    : 'Open a website where MAD Blocker is on (and not paused) to use this.';
+}
+
 function render() {
   $('enabled').checked = settings.enabled;
+  renderLevel();
   for (const radio of document.querySelectorAll('input[name="placeholder"]')) {
     radio.checked = radio.value === settings.placeholder;
   }
 
   const select = $('siteMode');
   const note = $('modeNote');
+
+  renderPicker();
 
   if (!host) {
     $('host').textContent = 'MAD Blocker does not run on this page.';
@@ -128,6 +194,7 @@ async function init() {
   await send({ type: 'getSettings' });
   render();
   await showYoutubeStatus();
+  await showCounts();
 
   $('enabled').addEventListener('change', (e) =>
     run(() => send({ type: 'setEnabled', value: e.target.checked })));
@@ -136,6 +203,11 @@ async function init() {
     radio.addEventListener('change', (e) =>
       run(() => send({ type: 'setPlaceholder', value: e.target.value })));
   }
+
+  $('level').addEventListener('change', (e) => {
+    const value = e.target.value; // read before awaiting
+    run(() => send({ type: 'setLevel', value }));
+  });
 
   $('siteMode').addEventListener('change', async (e) => {
     // (the YouTube note is refreshed after the change below)
@@ -154,6 +226,15 @@ async function init() {
     }
     await run(() => send({ type: 'setSiteMode', host: target, mode }));
     await showYoutubeStatus();
+  });
+
+  $('pick').addEventListener('click', async () => {
+    try {
+      await chrome.tabs.sendMessage(tabId, { type: 'startPicker' });
+      window.close(); // the picker panel appears on the page
+    } catch {
+      showStatus('Could not start on this page. Reload the page and try again.', true);
+    }
   });
 
   $('openOptions').addEventListener('click', () => chrome.runtime.openOptionsPage());

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome to MAD Blocker</title>
+  <link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <img class="logo" src="../../icons/logo-animated.svg" alt="">
+      <div>
+        <h1>Welcome to MAD Blocker</h1>
+        <p class="muted">It is already working. Pick how strict you want it. You can change this any time.</p>
+      </div>
+    </div>
+
+    <h2>1. Choose a protection level</h2>
+    <form id="presets" class="cards" role="radiogroup" aria-label="Protection level"></form>
+    <p id="status" class="small" role="status"></p>
+
+    <h2>2. Pin the icon</h2>
+    <p>Click the puzzle-piece icon in Chrome's toolbar, then the pin next to MAD Blocker. Then the icon stays in reach and shows how many requests it blocked on the page you are viewing.</p>
+
+    <h2>3. If a site stops working</h2>
+    <p>Open the MAD Blocker icon and choose <strong>Pause MAD Blocker here</strong>, then reload the page. Only that site is affected. You can also switch off one protection at a time in the settings page.</p>
+
+    <h2>4. About YouTube</h2>
+    <p>YouTube changes often and its rules discourage ad blockers, so it may show a warning or stop a video. If that happens, set the level to <strong>Light</strong>, or switch on <strong>Gentle YouTube mode</strong> in the settings page. Gentle mode lets ads play but mutes them and clicks Skip when YouTube offers it, and blocks nothing on YouTube.</p>
+
+    <h2>5. Extra privacy switches (all off by default)</h2>
+    <p>The settings page can also auto-reject cookie banners, block cross-site cookies and protect against WebRTC address leaks. Two of them ask Chrome for an extra permission, only when you switch them on.</p>
+
+    <div class="row">
+      <button type="button" id="openOptions">Open settings</button>
+      <button type="button" id="close" class="primary">Done</button>
+    </div>
+    <p class="muted small">MAD Blocker keeps your settings on this device only. It collects nothing and makes no network requests of its own.</p>
+  </main>
+  <script type="module" src="welcome.js"></script>
+</body>
+</html>

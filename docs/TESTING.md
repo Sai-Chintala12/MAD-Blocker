@@ -74,6 +74,10 @@ These tests load a temporary copy of the extension, so nothing in your project f
 
 ## Phase 4: YouTube and streaming sites
 
+**Automatic** (cookie banners, part of `npm run e2e`, 35 checks): consent banners added after the page loads are hidden, things that only mention cookies are not, a banner class on `<body>` never hides the page, a known scroll lock is lifted and an unknown one is not, the switch, pause and global off all work live, and it works under a strict Content-Security-Policy.
+
+**Automatic** (`npm run e2e:tracking`, 27 checks): tracking tags are removed from page addresses and ordinary parameters, fragments, form posts and images are left alone; a paused site is left alone; with the real manifest (no website access) switching the setting on changes nothing.
+
 **Automatic** (`npm run e2e:streaming`, 29 checks): a simulated YouTube player with the markup MAD Blocker looks for, served over HTTPS under the real `www.youtube.com` name, plus a simulated streaming site. It proves: a non-skippable ad is cut short; a skippable ad gets its Skip button clicked; your own volume and speed are restored; a page that merely carries the "ad" class is left alone; an ad that never ends makes it give up and the popup says so; each switch (YouTube skipping, YouTube network rules, streaming networks, site pause, MAD Blocker off) really stops its part; YouTube ad requests are blocked but the player and video requests are not; ad slots are hidden on YouTube only; a click-under tab to a known ad network never reaches the network, even on a paused site; normal links still work.
 
 **By hand on the live site (required, because YouTube changes and the simulation cannot know):**

@@ -12,6 +12,7 @@ MAD Blocker is built to work without collecting anything about you.
 - It does **not** send data to the developer or to any third party.
 - It does **not** download or run remote code.
 - It makes **no network requests of its own**.
+- The optional "Clean tracking links" setting removes tracking tags from addresses inside your browser. It reads no page content, and sends nothing anywhere.
 
 ## What is stored, and where
 

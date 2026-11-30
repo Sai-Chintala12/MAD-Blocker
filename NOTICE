@@ -1,0 +1,16 @@
+MAD Blocker
+Copyright (c) 2026 MAD Blocker contributors
+Licensed under the GNU General Public License, version 3 only (see LICENSE).
+
+Third-party filter lists
+------------------------
+The files in rules/lists/ are generated from these community filter lists:
+
+  EasyList      https://easylist.to/     (c) the EasyList authors
+  EasyPrivacy   https://easylist.to/     (c) the EasyList authors
+
+Both are dual-licensed under the GNU General Public License version 3 (or later) and the
+Creative Commons Attribution-ShareAlike 3.0 Unported licence (CC BY-SA 3.0). MAD Blocker uses them
+under the GPL v3. Only network filters were converted; the exact version of each list that was used
+is recorded in rules/lists/SOURCES.json. The lists were converted into Chrome's declarativeNetRequest
+format and some filters were merged or left out. No filter text was changed in meaning.

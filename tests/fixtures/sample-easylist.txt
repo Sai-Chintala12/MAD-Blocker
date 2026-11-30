@@ -1,0 +1,31 @@
+[Adblock Plus 2.0]
+! Title: Sample EasyList
+! Version: 202601010000
+! Licence: https://easylist.to/pages/licence.html
+! Small made-up list used only by the converter tests. It is not a real filter list.
+||ads.example.com^
+||Ads.Example.com^
+||tracker.example.net^
+||bad-one.example.com^
+||bad-one.example.com^$badfilter
+||pop.example.org^$script,third-party
+||video.example.org^$script,third-party
+||metrics.example.com/pixel.gif$important
+||cdn.example.com/ads/banner.js
+||cdn.example.com/ads/banner.js
+||CDN.example.com/ads/banner.js
+*/adframe/*
+@@||good.example.com^$script
+@@||cdn.example.com/ads/ok.js
+@@||docs.example.com^$document
+||doc.example.com^$document
+example.com##.ad-banner
+example.com##.sponsored
+example.org#@#.ad-banner
+example.net#+js(abort-on-property-read, x)
+/banner\d+\.gif/
+||redirect.example.com/x.js$redirect=noopjs
+||param.example.com^$removeparam=utm_source
+||csp.example.com^$csp=script-src 'none'
+||popup.example.com^$popup
+||all.example.com^$all

@@ -11,7 +11,7 @@ const manifest = JSON.parse(readFileSync(root('manifest.json'), 'utf8'));
 // Add to this list only after a deliberate review (and update docs/SECURITY.md).
 const ALLOWED_PERMISSIONS = ['storage', 'declarativeNetRequest', 'activeTab'];
 // Optional permissions are asked for at runtime, only when the user picks a feature that needs them.
-const ALLOWED_OPTIONAL_PERMISSIONS = ['contentSettings'];
+const ALLOWED_OPTIONAL_PERMISSIONS = ['contentSettings', 'privacy']; // privacy: asked for only when a cookie or WebRTC privacy switch is turned on
 
 test('uses Manifest V3', () => {
   assert.equal(manifest.manifest_version, 3);
@@ -31,7 +31,9 @@ test('optional permissions are on the reviewed allowlist', () => {
 
 test('no broad host access, optional hosts, or external messaging', () => {
   assert.equal(manifest.host_permissions, undefined, 'host_permissions must not be used');
-  assert.equal(manifest.optional_host_permissions, undefined);
+  // The ONLY host access is optional, asked for at runtime when "Clean tracking links" is switched on
+  // (Chrome runs redirect rules only for sites the extension may access). Nothing is granted at install.
+  assert.deepEqual(manifest.optional_host_permissions, ['http://*/*', 'https://*/*']);
   assert.equal(manifest.externally_connectable, undefined, 'web pages must not be able to message the extension');
   assert.equal(manifest.web_accessible_resources, undefined);
   assert.equal(manifest.update_url, undefined);
@@ -81,7 +83,7 @@ test('no source file uses eval, new Function, innerHTML or remote scripts', asyn
 });
 
 test('local files referenced by the popup and options pages exist', () => {
-  for (const page of [manifest.action.default_popup, manifest.options_page]) {
+  for (const page of [manifest.action.default_popup, manifest.options_page, "src/welcome/welcome.html"]) {
     const html = readFileSync(root(page), 'utf8');
     const dir = page.slice(0, page.lastIndexOf('/') + 1);
     for (const [, ref] of html.matchAll(/(?:src|href)="([^"#?]+)"/g)) {

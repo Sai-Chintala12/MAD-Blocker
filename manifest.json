@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MAD Blocker",
-  "version": "0.5.1",
+  "version": "0.10.0",
   "description": "Lightweight, privacy-first ad and tracker blocker. Collects no data.",
   "minimum_chrome_version": "120",
   "icons": {
@@ -15,7 +15,8 @@
     "activeTab"
   ],
   "optional_permissions": [
-    "contentSettings"
+    "contentSettings",
+    "privacy"
   ],
   "background": {
     "service_worker": "src/background/service-worker.js",
@@ -67,6 +68,28 @@
       "run_at": "document_start",
       "world": "MAIN",
       "all_frames": false
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "src/content/cookie-reject.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "src/content/picker.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
     }
   ],
   "declarative_net_request": {
@@ -85,10 +108,34 @@
         "id": "streaming_rules",
         "enabled": true,
         "path": "rules/streaming-rules.json"
+      },
+      {
+        "id": "list_core",
+        "enabled": false,
+        "path": "rules/lists/core.json"
+      },
+      {
+        "id": "list_extended",
+        "enabled": false,
+        "path": "rules/lists/extended.json"
+      },
+      {
+        "id": "list_privacy",
+        "enabled": false,
+        "path": "rules/lists/privacy.json"
+      },
+      {
+        "id": "tracking_rules",
+        "enabled": false,
+        "path": "rules/tracking-rules.json"
       }
     ]
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
-  }
+  },
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ]
 }

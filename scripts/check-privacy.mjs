@@ -31,7 +31,9 @@ const OK_PATH_NAME = /^(you|your-?name|user-?name|username|user|name|me|<.*>|%.*
 const TEXT_EXT = new Set(['.js', '.mjs', '.cjs', '.json', '.md', '.html', '.css', '.svg', '.txt', '.yml', '.yaml', '.xml', '.cfg', '.toml']);
 const TEXT_NAMES = new Set(['LICENSE', '.gitignore', '.gitattributes', '.npmrc', '.editorconfig']);
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg']);
-const SKIP_DIRS = new Set(['node_modules', '.git', '_metadata', 'coverage']);
+// build-cache holds the lists you downloaded to build the rules. They are git-ignored, never published, and
+// their headers carry the list authors' public contact address, which is not yours.
+const SKIP_DIRS = new Set(['node_modules', '.git', '_metadata', 'coverage', 'build-cache']);
 
 /** Problems found in one text file. Pure, so it can be tested. */
 export function scanText(file, text, names = []) {

@@ -198,6 +198,36 @@ try {
   check('stale ad class without ad parts: nothing is touched', s.muted === false && s.rate === 1 && s.clicks === 0 && !s.ended, JSON.stringify(s));
   await page.close();
 
+  // 3b. Gentle YouTube mode: ads play (muted), Skip is clicked when offered, nothing is blocked or pruned
+  await send({ type: 'setFeature', name: 'youtubeGentle', value: true });
+  page = await openYoutube('ad');
+  await page.waitForTimeout(3500);
+  s = await state(page);
+  check('gentle: a non-skippable ad is muted but NOT sped up and NOT jumped to its end', s.muted === true && s.rate === 1 && !s.ended && s.time < 5, JSON.stringify(s));
+  const marks = await page.evaluate(() => ({ yt: document.documentElement.getAttribute('data-mad-yt'), off: document.documentElement.hasAttribute('data-mad-yt-off') }));
+  check('gentle: the page is marked gentle and player-data pruning is off', marks.yt === 'gentle' && marks.off === true, JSON.stringify(marks));
+  note = await popupNote(page);
+  check('gentle: popup says gentle mode (and not "skipped")', !note.hidden && /Gentle YouTube mode/.test(note.text) && !/skipped/.test(note.text), JSON.stringify(note));
+  const gentleBlocked = await page.evaluate(async () => {
+    const out = [];
+    for (const u of ['/pagead/ads?x=1', '/api/stats/ads?x=1', '/ptracking?x=1', '/youtubei/v1/player/ad_break']) {
+      try { await fetch(u); } catch { out.push(u); }
+    }
+    return out;
+  });
+  check('gentle: no request to YouTube is blocked', gentleBlocked.length === 0, JSON.stringify(gentleBlocked));
+  await page.close();
+  page = await openYoutube('skippable');
+  await page.waitForFunction(() => window.__adEnded !== undefined, null, { timeout: 8000 }).catch(() => {});
+  s = await state(page);
+  check('gentle: Skip is clicked when YouTube offers it, and your volume comes back', s.clicks === 1 && s.ended && s.muted === false && s.rate === 1, JSON.stringify(s));
+  await page.close();
+  await send({ type: 'setFeature', name: 'youtubeGentle', value: false });
+  page = await openYoutube('ad');
+  await page.waitForFunction(() => window.__adEnded !== undefined, null, { timeout: 8000 }).catch(() => {});
+  check('switching gentle mode off brings the normal skipper back', (await state(page)).ended === true);
+  await page.close();
+
   // 4. An ad that never ends: give up after the limit, restore everything, tell the user
   page = await openYoutube('stuck');
   await page.waitForTimeout(5500);

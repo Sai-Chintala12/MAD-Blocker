@@ -161,6 +161,10 @@ try {
   // 5. Extra checks (custom rules etc.) are added in scripts/e2e-custom.mjs when present
   const extra = await import('./e2e-custom.mjs').catch(() => null);
   if (extra) await extra.run({ context, send, open, style, height, check, control, extId });
+  const picker = await import('./e2e-picker.mjs').catch((e) => { console.log('FAIL  could not load e2e-picker.mjs', e); failed++; return null; });
+  if (picker) await picker.run({ context, send, open, style, height, check, control, extId });
+  const cookies = await import('./e2e-cookies.mjs').catch((e) => { console.log('FAIL  could not load e2e-cookies.mjs', e); failed++; return null; });
+  if (cookies) await cookies.run({ context, send, open, style, height, check, control, extId });
 } catch (err) {
   failed++;
   console.log('FAIL  the test run crashed:', err);

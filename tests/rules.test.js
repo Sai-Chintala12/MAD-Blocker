@@ -1,3 +1,4 @@
+import { TIER_IDS } from '../src/shared/list-tiers.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -137,7 +138,7 @@ const ruleFile = (id) => manifest.declarative_net_request.rule_resources.find((r
 
 test('every static ruleset in the manifest is known to rulesetPlan, and the other way round', () => {
   const ids = manifest.declarative_net_request.rule_resources.map((r) => r.id).sort();
-  assert.deepEqual(ids, Object.keys(STATIC_RULESETS).sort());
+  assert.deepEqual(ids, [...Object.keys(STATIC_RULESETS), ...TIER_IDS].sort());
 });
 
 test('YouTube rules pass the strict validator and only target YouTube addresses', () => {
@@ -177,13 +178,16 @@ test('streaming list never names a site people browse on purpose', () => {
 
 test('rulesetPlan follows the on/off switch and each protection', () => {
   const all = validateSettings({});
-  assert.deepEqual(rulesetPlan(all), { enable: ['default_rules', 'youtube_rules', 'streaming_rules'], disable: [] });
+  assert.deepEqual(rulesetPlan(all), { enable: ['default_rules', 'youtube_rules', 'streaming_rules'], disable: ['tracking_rules'] }, 'link cleaning is opt-in, so it starts off');
+  const clean = validateSettings({ features: { trackingParams: true } });
+  assert.deepEqual(rulesetPlan(clean), { enable: ['default_rules', 'youtube_rules', 'streaming_rules', 'tracking_rules'], disable: [] });
+  assert.deepEqual(rulesetPlan(validateSettings({ enabled: false, features: { trackingParams: true } })).enable, [], 'nothing runs while MAD Blocker is off');
   const noYt = validateSettings({ features: { youtubeNetwork: false } });
-  assert.deepEqual(rulesetPlan(noYt), { enable: ['default_rules', 'streaming_rules'], disable: ['youtube_rules'] });
+  assert.deepEqual(rulesetPlan(noYt), { enable: ['default_rules', 'streaming_rules'], disable: ['youtube_rules', 'tracking_rules'] });
   const noStream = validateSettings({ features: { streaming: false } });
-  assert.deepEqual(rulesetPlan(noStream), { enable: ['default_rules', 'youtube_rules'], disable: ['streaming_rules'] });
+  assert.deepEqual(rulesetPlan(noStream), { enable: ['default_rules', 'youtube_rules'], disable: ['streaming_rules', 'tracking_rules'] });
   const off = validateSettings({ enabled: false });
-  assert.deepEqual(rulesetPlan(off), { enable: [], disable: ['default_rules', 'youtube_rules', 'streaming_rules'] });
+  assert.deepEqual(rulesetPlan(off), { enable: [], disable: ['default_rules', 'youtube_rules', 'streaming_rules', 'tracking_rules'] });
   // the skipper switch does not touch network rules
   assert.deepEqual(rulesetPlan(validateSettings({ features: { youtubeSkip: false } })), rulesetPlan(all));
 });

@@ -39,13 +39,32 @@
       To undo them, set the sites back to Default (or remove them) before you remove the permission.
     </p>
 
+    <h2>Protection level</h2>
+    <p class="muted small">Light uses the core ad rules only. Balanced adds extra pattern rules (the default). Strict also adds tracker rules and blocks pop-under scripts on every site, and is the most likely to break a site. Reload open pages after changing it.</p>
+    <div class="row">
+      <select id="level" aria-label="Protection level">
+        <option value="light">Light</option>
+        <option value="balanced">Balanced (recommended)</option>
+        <option value="strict">Strict</option>
+      </select>
+    </div>
+    <p id="listNotice" class="muted small" hidden></p>
+
     <h2>Protections</h2>
     <p class="muted small">If one of these breaks a site, switch it off here instead of turning MAD Blocker off. Reload open pages afterwards.</p>
     <div class="protections">
       <label class="check"><input type="checkbox" data-feature="youtubeNetwork"><span><strong>YouTube network rules</strong><br>Blocks known YouTube ad requests. Switch off if YouTube videos will not play or show an error.</span></label>
       <label class="check"><input type="checkbox" data-feature="youtubeSkip"><span><strong>YouTube ad skipping</strong><br>Skips or fast-forwards ads inside the video player. Switch off if the player misbehaves.</span></label>
       <label class="check"><input type="checkbox" data-feature="streaming"><span><strong>Streaming-site ad networks</strong><br>Blocks well-known pop-under and click-under ad networks, including tabs they try to open. Switch off if a site stops working.</span></label>
+      <label class="check"><input type="checkbox" data-feature="cookieBanners"><span><strong>Hide cookie banners</strong><br>Hides the pop-ups and bars that ask about cookies, for the common consent tools. It only hides them: it does not click "decline" for you, and the ad and tracker blocking is not affected. Switch off if a site needs you to answer before it works.</span></label>
+      <label class="check"><input type="checkbox" data-feature="trackingParams"><span><strong>Clean tracking links</strong><br>Removes tracking tags such as <code>utm_source</code>, <code>fbclid</code> and <code>gclid</code> from the address of a page before it loads. Off by default: Chrome asks you to allow website access, which this needs. It only removes those tags and never changes where a link goes.</span></label>
+      <label class="check"><input type="checkbox" data-feature="youtubeGentle"><span><strong>Gentle YouTube mode</strong><br>A softer fallback for when YouTube shows its "ad blockers are not allowed" warning. YouTube ads play, but they are muted, and Skip is clicked when YouTube offers it. Nothing is blocked on YouTube and nothing in the player is changed. Off by default. Reload YouTube after changing it.</span></label>
+      <label class="check"><input type="checkbox" data-feature="cookieReject"><span><strong>Auto-reject cookie banners</strong><br>Clicks "Reject" or "Only necessary" on common cookie banners, once per page, for about 12 seconds after the page loads. It never clicks "Accept". It works for well-known consent tools and a short list of English labels, so some banners stay. Off by default.</span></label>
+      <label class="check"><input type="checkbox" data-feature="blockThirdPartyCookies"><span><strong>Block cross-site cookies</strong><br>Stops other companies' websites from setting cookies while you browse (they are the ones that follow you from site to site). Browser-wide setting, not per site; Chrome asks for the "privacy" permission. Some logins through another company and embedded payments may stop working: Chrome's own "Sites that can always use cookies" list still applies. Off by default.</span></label>
+      <label class="check"><input type="checkbox" data-feature="webrtcProtect"><span><strong>WebRTC leak protection</strong><br>Stops web pages from reading your local network addresses through WebRTC. It does <em>not</em> hide your public IP address: every site you visit still sees it. Only a VPN or proxy can change that, and MAD Blocker does not pretend to. Browser-wide setting; Chrome asks for the "privacy" permission. Off by default.</span></label>
     </div>
+    <p id="trackingNotice" class="muted small" hidden></p>
+    <p id="privacyNotice" class="muted small" hidden></p>
 
     <h2>Hide a specific element</h2>
     <p class="muted small">
@@ -78,6 +97,7 @@
     <p class="muted small">Imported files are size-checked and validated. Anything unexpected is ignored.</p>
 
     <h2>Privacy</h2>
+    <p class="muted small"><a href="../welcome/welcome.html">Open the welcome page again</a></p>
     <p class="muted">MAD Blocker keeps settings on this device only. It does not collect browsing history, passwords, cookies or form data, and it makes no network requests of its own.</p>
     <p id="status" role="status"></p>
   </main>

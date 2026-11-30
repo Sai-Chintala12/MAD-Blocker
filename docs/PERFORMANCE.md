@@ -4,8 +4,8 @@ MAD Blocker is built to cost very little, and `npm run perf` measures that. This
 
 ## How the design keeps it light
 
-- **Network blocking is Chrome's own.** Ad and tracker requests are blocked by Chrome's built-in rule engine (`declarativeNetRequest`). MAD Blocker never sees your traffic and runs no JavaScript per request. Three rule files hold 9 rules. Chrome reported room for about 330,000 more static rules (the guaranteed minimum is 30,000).
-- **Ad hiding is one generated stylesheet (about 17 KB).** The browser applies CSS to every element, including ads that appear later, without any script running. It is written as plain selector lists, not `:is(...)`, because that was measured at 1.7 ms of style calculation against 12.8 ms on a 5,000-element page.
+- **Network blocking is Chrome's own.** Ad and tracker requests are blocked by Chrome's built-in rule engine (`declarativeNetRequest`). MAD Blocker never sees your traffic and runs no JavaScript per request. The three built-in rule files hold 9 rules, and the bundled EasyList / EasyPrivacy lists (version 0.7.0, test build) add about 11,600 more, because many domains are merged into one rule. Chrome reported room for about 327,000 more static rules (the guaranteed minimum is 30,000).
+- **Ad hiding is one generated stylesheet (about 22 KB, cookie banners included).** The browser applies CSS to every element, including ads that appear later, without any script running. It is written as plain selector lists, not `:is(...)`, because that was measured at 1.7 ms of style calculation against 12.8 ms on a 5,000-element page.
 - **No page scanning.** On ordinary pages the content script reads MAD Blocker's own settings and sets a few attributes. There is no MutationObserver and no per-element work.
 - **YouTube skipper:** one observer on the video player's `class` attribute. A 250 ms timer runs only while an ad is showing, it gives up after 45 seconds or 80 actions, and the search for the player stops after 20 seconds.
 - **The background worker is event-driven**: no timers and no network calls.
@@ -54,3 +54,16 @@ Real websites (not reachable from the build environment), the CPU cost of the Yo
 4. **Optional, `npm run perf`.** It needs Playwright installed outside the project (see `docs/TESTING.md`). On Windows it reports page timings; total CPU and memory figures are Linux only, so use the Task Manager steps above for those.
 
 Set `PERF_RUNS=40` for steadier numbers, and `PERF_JSON=result.json` to save them. A difference smaller than the 90th-percentile spread printed at the end is not a real difference.
+
+## Check made for version 0.7.0
+
+`npm run perf` was run again after the filter lists and the element picker were added.
+
+- **The big filter lists cost nothing measurable.** On a plain page, load time with the extension was the same with and without the bundled lists (about +45 ms in both runs, so the lists were not the cause).
+- **That +45 ms was the picker script.** Its first version was injected after the page loaded (`document_idle`), and that alone added about 40 ms to every page. Injected at `document_start` the difference is +1.5 ms. A test now fails if the picker is moved back.
+- Same machine and method as above: Linux, headless Chromium, median of 20 loads, browsers alternated. Times are noisy; treat differences of a few milliseconds as zero.
+
+## Check made for version 0.9.0
+
+Cookie-banner hiding added about 5 KB to the stylesheet. `npm run perf` again: style calculation on the 5,000-element page was +0.2 ms with the extension (8.5 ms against 8.6 ms), and the load-time differences were inside the run-to-run spread. The banner selectors are plain ids and classes, so Chrome indexes them; they do not make every element slower.
+
