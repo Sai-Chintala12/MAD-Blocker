@@ -150,6 +150,11 @@
     }
   }
 
+  // True only when one of the host's own domain tokens is exactly "youtube.com" (a list lookup, not a text search of a URL).
+  function isYouTubeHost(tokens) {
+    return tokens.some((token) => token === 'youtube.com');
+  }
+
   function apply(settings) {
     const s = settings && typeof settings === 'object' ? settings : {};
     const host = topHost();
@@ -160,10 +165,11 @@
       root.setAttribute('data-mad-ph', placeholder);
       const tokens = hostTokens(host);
       root.setAttribute('data-mad-host', tokens.join(' '));
+      const onYouTube = isYouTubeHost(tokens);
       const gentle = !!s.features && s.features.youtubeGentle === true;
       const skipAllowed = !(s.features && s.features.youtubeSkip === false);
-      if (tokens.includes('youtube.com') && gentle) root.setAttribute('data-mad-yt', 'gentle');
-      else if (tokens.includes('youtube.com') && skipAllowed) root.setAttribute('data-mad-yt', 'on');
+      if (onYouTube && gentle) root.setAttribute('data-mad-yt', 'gentle');
+      else if (onYouTube && skipAllowed) root.setAttribute('data-mad-yt', 'on');
       else root.removeAttribute('data-mad-yt');
       if (s.features && s.features.cookieBanners === false) root.removeAttribute('data-mad-ck');
       else root.setAttribute('data-mad-ck', 'on');
@@ -177,7 +183,7 @@
       removeCustomRules();
     }
     // Player-data pruning (youtube-main.js) stops when skipping is off, or in gentle mode (which changes nothing in the player data).
-    const onYouTube = hostTokens(host).includes('youtube.com');
+    const onYouTube = isYouTubeHost(hostTokens(host));
     const gentleOn = !!s.features && s.features.youtubeGentle === true;
     const pruneAllowed = active && !gentleOn && !(s.features && s.features.youtubeSkip === false);
     if (onYouTube && !pruneAllowed) root.setAttribute('data-mad-yt-off', '');
